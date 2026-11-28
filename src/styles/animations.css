@@ -1,0 +1,47 @@
+/* Keyframes for animations */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px) translateX(0px) rotateX(0deg) rotateY(0deg);
+  }
+  25% {
+    transform: translateY(-8px) translateX(3px) rotateX(1.5deg) rotateY(-1deg);
+  }
+  50% {
+    transform: translateY(-2px) translateX(0px) rotateX(0deg) rotateY(1.5deg);
+  }
+  75% {
+    transform: translateY(-8px) translateX(-3px) rotateX(-1.5deg) rotateY(1deg);
+  }
+}
+
+@keyframes typing {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+@keyframes blink-caret {
+  from, to { border-color: transparent; }
+  50% { border-color: #FF3B30; } /* Reciptor Red for caret */
+}
+
+/* Animation utility classes */
+.float-effect {
+  /* Animation disabled to prevent shaking */
+  /* animation: float 8s ease-in-out infinite; */
+}
+
+.typing-effect {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  width: 0; /* Start with zero width */
+  border-right: .1em solid #FF3B30; /* Caret */
+  letter-spacing: .05em;
+  animation: typing 1.5s steps(14, end) forwards, blink-caret .75s step-end infinite;
+}
+
+/* Card 3D basic setup */
+.card-3d {
+  perspective: 1000px;
+  transform-style: preserve-3d;
+} 
