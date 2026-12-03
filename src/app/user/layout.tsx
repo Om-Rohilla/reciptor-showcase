@@ -1,8 +1,6 @@
-import { Sidebar } from '@/components/dashboard/Sidebar';
-import { redirect } from 'next/navigation';
-import { accountsAvailable } from '@/lib/account-mode';
+'use client';
 
-export const dynamic = 'force-dynamic';
+import { Sidebar } from '@/components/dashboard/Sidebar';
 // SidebarProvider is already applied at the app root
 
 export default function UserLayout({
@@ -10,11 +8,10 @@ export default function UserLayout({
 }: {
   children: React.ReactNode;
 }) {
-  if (!accountsAvailable()) redirect('/demo');
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Sidebar />
         {children}
     </div>
   );
-}
+} 

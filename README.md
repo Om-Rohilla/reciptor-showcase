@@ -1,30 +1,46 @@
 # Reciptor
 
-Reciptor keeps purchase receipts and warranty dates together. The public sample workspace lets you create, edit, filter, and remove receipts, check warranty dates, and export a CSV.
+A Next.js and TypeScript application for managing receipts and warranties, with separate user and retailer interfaces.
 
-[Existing live Reciptor project](https://reciptor-web.vercel.app/marketing) · [Public source repository](https://github.com/Om-Rohilla/reciptor-showcase)
+[Open Reciptor](https://reciptor-web.vercel.app/marketing)
 
-The demo starts with fictional purchases and stores edits in this browser. There is no account or database dependency for the demo. Review or clear the browser's site data to remove your demo entries.
+## Implemented source
 
-## Run the sample workspace
+- Supabase authentication, session handling, and user/retailer routes.
+- Typed Supabase data services for receipts, products, profiles, and warranties, with create/read/update/delete operations.
+- User and retailer dashboards, receipt filtering, and CSV exports.
+- A session-protected `/api/ai/chat` endpoint using OpenAI for warranty analysis, claim-message generation, and contextual chat.
+- React Query data hooks, Tailwind CSS interfaces, and Framer Motion animations.
 
-Use Node.js 24 and npm.
+Receipt OCR/scanning is not implemented; the receipt screen identifies it as upcoming. Some subscription and support screens contain interface placeholders. This source snapshot does not claim completed payment, claim-submission, or document-ingestion integrations.
+
+## Stack
+
+Next.js 15, React 18, TypeScript, Tailwind CSS, Supabase Auth/Postgres, TanStack React Query, OpenAI SDK, Recharts, and Framer Motion.
+
+## Local setup
+
+Use a Node.js version compatible with Next.js 15, npm, and your own Supabase project.
 
 ```sh
 npm ci
-npm test
-npm run lint
-npm run typecheck
-npm run build
-npm start
+cp .env.example .env.local
 ```
 
-Open [localhost:3000/demo](http://127.0.0.1:3000/demo). Use `npm run dev` for development. The tests cover date validation, warranty status, and CSV quoting and formula neutralization.
+Fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local`. Add your server-side `OPENAI_API_KEY` to enable the warranty/claim assistant.
 
-## Account deployment
+Review `supabase/migrations/` before applying the SQL to your own project. The files include the application's transition from Clerk identifiers to Supabase Auth; they do not contain a populated hosted database. Configure Supabase Auth callback URLs for your local or deployed domain.
 
-The source includes Next.js customer and retailer routes and Supabase Auth and Postgres data services. A checkout starts in sample mode. For an account deployment, configure a working Supabase project, review and apply the migrations under `supabase/migrations/`, and configure the Auth callback URL and email confirmation. Verify the customer and retailer authorization paths against that database before enabling account access. The existing production URL runs a different revision with its own hosting configuration.
+```sh
+npm run dev
+```
 
-Copy `.env.example` into a local ignored `.env.local` for account testing. Populate the project URL and anonymous client key, then set `RECIPTOR_ENABLE_ACCOUNTS=true`. Keep any optional `OPENAI_API_KEY` on the server. The claim assistant responds only when accounts are enabled and the separate provider key is configured.
+Open `http://localhost:3000`. Run `npm run lint`, `npm run typecheck`, and `npm run build` to validate the source. Use `npm start` to serve the production build locally.
 
-Publish with Next.js on Vercel using `npm ci` and `npm run build`. The default sample mode needs no deployment variables. Existing private Git history, environment files and hosted data are outside this source snapshot. No license file was present in the original project.
+## Portfolio publication
+
+This repository contains a sanitized current-source snapshot without private git history or local environment files. Original development notes, editor settings, lint outputs, and a local key-update helper were omitted because they contain environment-specific information and are not required to run the app. The repository retains the original interface, public assets, and SQL migrations.
+
+The Vercel marketing page is the live product link. It runs the existing production revision. The public repository is a sanitized source snapshot.
+
+No license file was present in the original project. This publication does not add a software license or change dependency licenses.
