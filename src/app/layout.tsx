@@ -12,8 +12,8 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Reciptor - AI-Powered Receipt and Warranty Management",
-  description: "Organize and track all your receipts and warranties in one place with Reciptor's AI-powered platform. Never miss a warranty claim again!",
+  title: "Reciptor · Receipt and warranty tracker",
+  description: "Organize purchase receipts, track warranty dates, and export your records.",
   icons: {
     icon: "/logo.svg",
   },

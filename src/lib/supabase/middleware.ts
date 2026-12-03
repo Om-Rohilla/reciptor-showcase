@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { accountsAvailable } from '@/lib/account-mode';
 
 const PROTECTED_PREFIXES = ['/user', '/retailer'];
 const AUTH_PAGES = ['/auth/login', '/auth/signup'];
@@ -8,12 +9,18 @@ const AUTH_FLOW_PAGES = ['/auth/verify', '/auth/reset', '/auth/callback', '/auth
 export async function updateSession(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  const isProtectedRoute = PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  const isProtectedRoute = PROTECTED_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
   const isAuthPage = AUTH_PAGES.includes(pathname);
   const isAuthFlowPage = AUTH_FLOW_PAGES.some((p) => pathname.startsWith(p));
 
   if (!isProtectedRoute && !isAuthPage && !isAuthFlowPage) {
     return NextResponse.next({ request });
+  }
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!accountsAvailable() || !supabaseUrl || !supabaseKey) {
+    return NextResponse.redirect(new URL('/demo', request.url));
   }
 
   if (isAuthFlowPage && !isProtectedRoute) {
@@ -25,8 +32,8 @@ export async function updateSession(request: NextRequest) {
   supabaseResponse.headers.set('Pragma', 'no-cache');
 
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    supabaseUrl,
+    supabaseKey,
     {
       cookies: {
         getAll() {
@@ -60,7 +67,9 @@ export async function updateSession(request: NextRequest) {
       .eq('id', user.id)
       .single();
 
-    if (profile) {
+    if (!profile) {
+      return NextResponse.redirect(new URL('/auth/role-select', request.url));
+    } else {
       const isRetailerRoute = pathname.startsWith('/retailer');
       const isUserRoute = pathname.startsWith('/user');
 

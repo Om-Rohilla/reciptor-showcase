@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import OpenAI from 'openai';
 import { createClient } from '@/lib/supabase/server';
+import { accountsAvailable } from '@/lib/account-mode';
 
 let _openai: OpenAI | null = null;
 
@@ -39,19 +40,15 @@ Be concise, helpful, and professional. If the user asks something unrelated to w
 };
 
 export async function POST(request: NextRequest) {
+  if (!accountsAvailable() || !process.env.OPENAI_API_KEY) {
+    return NextResponse.json({ error: 'The claim assistant is unavailable.' }, { status: 503 });
+  }
   try {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    if (!process.env.OPENAI_API_KEY) {
-      return NextResponse.json(
-        { error: 'OpenAI API key not configured' },
-        { status: 500 }
-      );
     }
 
     const body = await request.json();
