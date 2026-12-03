@@ -4,6 +4,8 @@ A Next.js and TypeScript application for managing receipts and warranties, with 
 
 [Open Reciptor](https://reciptor-web.vercel.app/marketing)
 
+![The live Reciptor marketing page with its original receipt illustration.](docs/showcase.jpg)
+
 ## Implemented source
 
 - Supabase authentication, session handling, and user/retailer routes.
