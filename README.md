@@ -1,44 +1,53 @@
 # Reciptor
 
-A Next.js and TypeScript application for managing receipts and warranties, with separate user and retailer interfaces.
+Reciptor is a receipt and warranty workspace for customers and retailers. It groups the purchase record, warranty dates, and supporting details so they can be found when a return or claim comes up.
 
-## Implemented source
+![Reciptor marketing page with the interactive receipt illustration](docs/showcase.jpg)
 
-- Supabase authentication, session handling, and user/retailer routes.
-- Typed Supabase data services for receipts, products, profiles, and warranties, with create/read/update/delete operations.
-- User and retailer dashboards, receipt filtering, and CSV exports.
-- A session-protected `/api/ai/chat` endpoint using OpenAI for warranty analysis, claim-message generation, and contextual chat.
-- React Query data hooks, Tailwind CSS interfaces, and Framer Motion animations.
+[Product walkthrough](https://reciptor-web.vercel.app/marketing)
 
-Receipt OCR/scanning is not implemented; the receipt screen identifies it as upcoming. Some subscription and support screens contain interface placeholders. This source snapshot does not claim completed payment, claim-submission, or document-ingestion integrations.
+## Why build it
 
-## Stack
+A paper receipt, a purchase email, and the warranty terms often end up in three different places. The product brings them into one record that a customer can revisit and a retailer can organize. The two account roles have distinct routes, while both use the same underlying receipt and warranty model.
 
-Next.js 15, React 18, TypeScript, Tailwind CSS, Supabase Auth/Postgres, TanStack React Query, OpenAI SDK, Recharts, and Framer Motion.
+## Architecture
 
-## Local setup
+```mermaid
+flowchart LR
+    UI["Next.js customer and retailer screens"] --> Auth["Supabase Auth"]
+    UI --> Services["Typed receipt and warranty services"]
+    Services --> DB["Supabase Postgres and row policies"]
+    UI --> Assistant["Session-protected optional assistant"]
+    Assistant --> OpenAI["OpenAI API"]
+```
 
-Use a Node.js version compatible with Next.js 15, npm, and your own Supabase project.
+The App Router separates public, customer, and retailer routes. The Supabase middleware resolves sessions and account roles. React Query caches data requests from `src/lib/api/`. The retailer and customer screens share typed services for receipts, warranties and products. CSV export runs from the application interface.
+
+## Local development
+
+Use Node.js 24, npm, and a dedicated Supabase development project.
 
 ```sh
 npm ci
 cp .env.example .env.local
-```
-
-Fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local`. Add your server-side `OPENAI_API_KEY` to enable the warranty/claim assistant.
-
-Review `supabase/migrations/` before applying the SQL to your own project. The files include the application's transition from Clerk identifiers to Supabase Auth; they do not contain a populated hosted database. Configure Supabase Auth callback URLs for your local or deployed domain.
-
-```sh
 npm run dev
 ```
 
-Open `http://localhost:3000`. Production commands are `npm run build` and `npm start`.
+Set the public project URL and anonymous key in `.env.local` before starting Next.js. Review and apply the SQL migrations in lexical order against the intended schema, including the transition to Supabase Auth. Configure the auth callback URLs for `http://localhost:3000` and your deployment as needed. The optional assistant uses the server-only `OPENAI_API_KEY`.
 
-## Portfolio publication
+The local workspace is served at `http://localhost:3000`. Use separate customer and retailer accounts when checking account routing or trying data changes.
 
-This repository contains a sanitized current-source snapshot without private git history or local environment files. Original development notes, editor settings, lint outputs, and a local key-update helper were omitted because they contain environment-specific information and are not required to run the app. Application source, public assets, SQL migrations, and dependency definitions are unchanged.
+## Verification and deployment
 
-The earlier Vercel demo addresses were unavailable when checked on 28 November 2026. This repository is the current source reference.
+```sh
+npm run lint
+npm run typecheck
+npm run build
+npm start
+```
 
-No license file was present in the original project. This publication does not add a software license or change dependency licenses.
+CI uses public placeholder values to compile the account routes. Verify account sign-in, receipt creation, role isolation and CSV export against a real development database before deploying a new account release. Next.js production hosting needs the same Supabase variables and matching auth callbacks. The live product page above serves the existing production revision.
+
+## Scope
+
+This repository is a sanitized source snapshot. It includes the original interface, public assets, data services and migrations. Receipts are entered through the existing flows. OCR, payments, and automated claim submission are outside the current implementation.
